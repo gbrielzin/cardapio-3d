@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Cardápio 3D Maré Mansa</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Raleway:wght@500;700;800&family=Alegreya+Sans:wght@400;500&family=Yellowtail&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
+<style>
+/* Layout: simulação do caminho do cliente em 3 telas de celular: placa na mesa -> cardápio -> prato em 3D */
+:root{
+  --bg:#eef3f4; --card:#ffffff; --fg:#1b2326; --muted:#5d6b70; --line:#dbe3e5;
+  --accent:#1f8fb8; --accent-fg:#ffffff; --stage:#e3ebed; --wood:#b9875a; --wood-dark:#8c6440;
+  --display:'Raleway',system-ui,sans-serif; --body:'Alegreya Sans',Georgia,serif; --logo:'Yellowtail',cursive;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#151a1c; --card:#20272a; --fg:#eef3f4; --muted:#9fb0b5; --line:#2f393d;
+  --accent:#3fb6e0; --accent-fg:#0d1417; --stage:#11171a; --wood:#7a5634; --wood-dark:#5a3f25; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#151a1c; --card:#20272a; --fg:#eef3f4; --muted:#9fb0b5; --line:#2f393d;
+  --accent:#3fb6e0; --accent-fg:#0d1417; --stage:#11171a; --wood:#7a5634; --wood-dark:#5a3f25; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:17px;line-height:1.5}
+.wrap{max-width:440px;margin:0 auto;padding-block:16px 32px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:14px}
+.passos{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.passo{font-family:var(--display);font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:4px 10px;background:transparent;cursor:pointer}
+.passo[aria-current="step"]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.tela{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:20px;min-height:560px;display:grid;align-content:start;gap:14px;box-shadow:0 10px 30px rgb(0 0 0 / .08)}
+.topo{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.logo{font-family:var(--logo);font-size:32px;color:var(--accent);line-height:1}
+.tag{font-family:var(--display);font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+/* Tela 1: a mesa com a placa */
+.mesa{background:repeating-linear-gradient(90deg,var(--wood) 0 38px,var(--wood-dark) 38px 40px);border-radius:18px;padding:40px 16px 28px;display:grid;place-items:center}
+.placa{background:#fbfbf8;color:#1b2326;border-radius:14px;padding:18px 20px 14px;width:220px;max-width:100%;text-align:center;box-shadow:0 14px 24px rgb(0 0 0 / .35);display:grid;gap:8px;justify-items:center}
+.placa .logo{font-size:26px;color:#1f8fb8}
+.placa small{font-family:var(--display);font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#4a575b}
+#qr{background:#fff;padding:6px;border-radius:6px;line-height:0}
+#qr img,#qr canvas{width:150px;height:150px}
+.nfc{font-family:var(--display);font-size:12px;color:#4a575b}
+.btn{border:0;border-radius:14px;padding:14px 16px;background:var(--accent);color:var(--accent-fg);font-family:var(--display);font-weight:800;font-size:15px;letter-spacing:.03em;cursor:pointer;text-align:center;text-decoration:none;display:block}
+.btn.sec{background:transparent;color:var(--fg);border:1px solid var(--line)}
+.btn:focus-visible,.passo:focus-visible,.item:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
+.explica{font-size:15px;color:var(--muted);margin:0}
+/* Tela 2: cardápio */
+.cats{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+.cat{font-family:var(--display);font-size:13px;font-weight:700;border-radius:999px;padding:5px 12px;border:1px solid var(--line);white-space:nowrap}
+.cat.on{background:var(--fg);color:var(--card);border-color:var(--fg)}
+.lista{display:grid;gap:10px}
+.item{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;text-align:left;background:transparent;border:1px solid var(--line);border-radius:16px;padding:10px;color:var(--fg);font:inherit;cursor:pointer}
+.item:hover{border-color:var(--accent)}
+.thumb{width:64px;height:64px;border-radius:12px;background:var(--stage);display:grid;place-items:center;font-size:30px}
+.item b{font-family:var(--display);font-size:16px;display:block}
+.item span{font-size:14px;color:var(--muted)}
+.item .p{font-family:var(--display);font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums;text-align:right}
+.badge{display:inline-block;margin-top:4px;font-family:var(--display);font-size:11px;font-weight:800;letter-spacing:.08em;border-radius:6px;padding:1px 7px;background:var(--accent);color:var(--accent-fg)}
+/* Tela 3: prato */
+.palco{position:relative;background:radial-gradient(circle at 50% 60%,var(--card),var(--stage) 72%);border-radius:20px;border:1px solid var(--line);overflow:hidden}
+model-viewer{width:100%;height:330px;background:transparent}
+.dica{position:absolute;top:10px;left:10px;right:10px;text-align:center;font-family:var(--display);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);pointer-events:none}
+.ar{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);border:0;border-radius:999px;padding:10px 18px;background:var(--accent);color:var(--accent-fg);font-family:var(--display);font-weight:800;font-size:14px;cursor:pointer}
+.linha{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+h2{font-family:var(--display);font-weight:800;font-size:24px;margin:0;text-wrap:balance}
+.preco{font-family:var(--display);font-weight:800;font-size:22px;color:var(--accent);font-variant-numeric:tabular-nums}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-family:var(--display);font-size:12px;font-weight:700}
+.nota{font-size:13px;color:var(--muted);border-top:1px dashed var(--line);padding-top:12px;margin:0}
+@media (prefers-reduced-motion:reduce){model-viewer{--auto-rotate:0}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <nav class="passos" aria-label="Etapas da simulação">
+    <button class="passo" id="p1" data-ir="mesa" aria-current="step">1 · Mesa</button>
+    <button class="passo" id="p2" data-ir="menu">2 · Cardápio</button>
+    <button class="passo" id="p3" data-ir="prato">3 · Prato 3D</button>
+  </nav>
+
+  <!-- TELA 1: o cliente senta e vê a placa -->
+  <section class="tela" id="t-mesa">
+    <div class="topo"><span class="tag">O cliente senta na mesa</span></div>
+    <div class="mesa">
+      <div class="placa">
+        <span class="logo">Maré Mansa</span>
+        <small>Veja o prato antes de pedir</small>
+        <div id="qr" aria-label="QR code do cardápio"></div>
+        <span class="nfc">📱 Aponte a câmera ou encoste o celular</span>
+      </div>
+    </div>
+    <p class="explica">A mesma placa NFC que você vende para avaliação pode levar ao cardápio. O cliente aponta a câmera (QR) ou encosta o celular (NFC) e o cardápio abre no navegador, sem baixar nada.</p>
+    <button class="btn" data-ir="menu">Simular: apontar a câmera</button>
+  </section>
+
+  <!-- TELA 2: o cardápio abre no celular -->
+  <section class="tela" id="t-menu" hidden>
+    <div class="topo"><span class="logo">Maré Mansa</span><span class="tag">Orla de Camburi</span></div>
+    <div class="cats"><span class="cat on">Mais pedidos</span><span class="cat">Lanches</span><span class="cat">Pizzas</span><span class="cat">Açaí</span><span class="cat">Bebidas</span></div>
+    <div class="lista" id="lista"></div>
+    <p class="explica">Toque num prato com o selo 3D para ver em tamanho real.</p>
+  </section>
+
+  <!-- TELA 3: o prato em 3D -->
+  <section class="tela" id="t-prato" hidden>
+    <button class="btn sec" data-ir="menu">← Voltar ao cardápio</button>
+    <div class="palco">
+      <span class="dica">Arraste para girar · pinça para aproximar</span>
+      <model-viewer id="mv" alt="Prato em 3D" camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="600"
+        rotation-per-second="20deg" shadow-intensity="1" shadow-softness="0.8" exposure="1.05" environment-image="neutral"
+        ar ar-modes="webxr scene-viewer quick-look" ar-scale="fixed">
+        <button slot="ar-button" class="ar" id="ar-btn">Ver na minha mesa</button>
+      </model-viewer>
+    </div>
+    <div class="linha"><h2 id="nome"></h2><span class="preco" id="preco"></span></div>
+    <p class="explica" id="desc" style="color:var(--fg)"></p>
+    <div class="chips" id="chips"></div>
+    <a class="btn" id="pedir" target="_blank" rel="noopener">Pedir pelo WhatsApp</a>
+    <p class="nota"><b>Protótipo.</b> Marca, pratos, preços e WhatsApp são de exemplo, e os pratos 3D são desenhos de demonstração. No cliente, cada prato é escaneado com o celular e fica igual ao de verdade. No celular, toque em "Ver na minha mesa" para colocar o prato na mesa pela câmera.</p>
+  </section>
+</div>
+
+<script>
+const PRATOS = [
+  {id:'burger', nome:'Burger da Casa', preco:'R$ 34,90', icone:'🍔', src:'burger.glb', orbita:'35deg 68deg 0.42m',
+   desc:'Pão brioche com gergelim, blend de 160 g, queijo prato, tomate e alface.', chips:['Serve 1','12 cm','Mais pedido']},
+  {id:'pizza', nome:'Pizza Calabresa', preco:'R$ 62,00', icone:'🍕', src:'pizza.glb', orbita:'20deg 55deg 0.95m',
+   desc:'Massa fina, molho da casa, muçarela, calabresa, azeitona e orégano.', chips:['Serve 3','34 cm','8 fatias']},
+  {id:'acai', nome:'Açaí na Tigela 500 ml', preco:'R$ 26,00', icone:'🍇', src:'acai.glb', orbita:'30deg 50deg 0.45m',
+   desc:'Açaí batido com banana, morango, granola e leite em pó.', chips:['Serve 1','15 cm','Gelado']},
+];
+const telas = {mesa:'t-mesa', menu:'t-menu', prato:'t-prato'};
+const passos = {mesa:'p1', menu:'p2', prato:'p3'};
+let atual = PRATOS[0];
+
+function ir(t){
+  for (const [k,id] of Object.entries(telas)) document.getElementById(id).hidden = (k !== t);
+  for (const [k,id] of Object.entries(passos)) {
+    const b = document.getElementById(id);
+    if (k === t) b.setAttribute('aria-current','step'); else b.removeAttribute('aria-current');
+  }
+  if (t === 'prato') abrir(atual);
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+function abrir(p){
+  atual = p;
+  const mv = document.getElementById('mv');
+  mv.setAttribute('camera-orbit', p.orbita);
+  mv.src = p.src;
+  document.getElementById('nome').textContent = p.nome;
+  document.getElementById('preco').textContent = p.preco;
+  document.getElementById('desc').textContent = p.desc;
+  document.getElementById('chips').innerHTML = p.chips.map(c => `<span class="chip">${c}</span>`).join('');
+  document.getElementById('pedir').href = 'https://wa.me/5527999990000?text=' + encodeURIComponent('Oi! Quero 1 ' + p.nome);
+}
+const lista = document.getElementById('lista');
+lista.innerHTML = PRATOS.map(p => `<button class="item" data-prato="${p.id}">
+  <span class="thumb" aria-hidden="true">${p.icone}</span>
+  <span><b>${p.nome}</b><span>${p.chips[0]} · ${p.chips[1]}</span><br><span class="badge">3D</span></span>
+  <span class="p">${p.preco}</span></button>`).join('') +
+  `<button class="item" disabled style="opacity:.6;cursor:default"><span class="thumb" aria-hidden="true">🥥</span><span><b>Água de coco</b><span>Natural, gelada</span></span><span class="p">R$ 9,00</span></button>`;
+lista.addEventListener('click', e => {
+  const b = e.target.closest('[data-prato]'); if (!b) return;
+  atual = PRATOS.find(p => p.id === b.dataset.prato); ir('prato');
+});
+document.addEventListener('click', e => { const b = e.target.closest('[data-ir]'); if (b) ir(b.dataset.ir); });
+
+try { new QRCode(document.getElementById('qr'), {text:location.href.split('#')[0], width:150, height:150, colorDark:'#1b2326', colorLight:'#ffffff'}); }
+catch(e){ document.getElementById('qr').textContent = 'QR'; }
+
+customElements.whenDefined('model-viewer').then(() => {
+  const mv = document.getElementById('mv');
+  mv.addEventListener('load', () => { document.getElementById('ar-btn').hidden = !mv.canActivateAR; });
+});
+abrir(atual);
+</script>
+</body>
+</html>
